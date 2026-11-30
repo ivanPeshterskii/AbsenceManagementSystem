@@ -1,4 +1,6 @@
-﻿namespace AbsenceManagementSystem.Controllers
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -10,6 +12,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
 
+    [Authorize]
     public class TeacherController : Controller
     {
         private readonly ITeacherService _service;
