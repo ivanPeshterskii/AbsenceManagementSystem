@@ -12,4 +12,13 @@ public class RoleConstraint
 
     public const string Parent = "Parent";
 
+    public static IReadOnlyList<string> All { get; } = Array.AsReadOnly(new string[]
+    {
+        Administrator,
+        User,
+        Teacher,
+        Director,
+        Parent,
+    });
+
 }
