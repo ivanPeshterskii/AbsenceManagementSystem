@@ -46,6 +46,28 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AbsenceDbContext>();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "Identity/Account/Login";
+
+    options.AccessDeniedPath = "Identity/Account/AccessDenied";
+
+    options.Cookie.HttpOnly = true;
+
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+    options.SlidingExpiration = true;
+});
+
+// Checks the user's relevance for the session
+builder.Services
+    .Configure<SecurityStampValidatorOptions>(options =>
+    {
+        options.ValidationInterval = TimeSpan.Zero;
+    });
+
 // MVC and Identity Razor Pages
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
