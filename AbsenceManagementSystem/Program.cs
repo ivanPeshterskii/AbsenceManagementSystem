@@ -1,8 +1,10 @@
 
+using AbsenceManagementSystem.Common.RoleConstraints;
 using AbsenceManagementSystem.Data;
 using AbsenceManagementSystem.Models;
 using AbsenceManagementSystem.Services;
 using AbsenceManagementSystem.Services.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -82,10 +84,33 @@ builder.Services.AddScoped<ITeacherService, TeacherService>();
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy =
-        new Microsoft.AspNetCore.Authorization
-                .AuthorizationPolicyBuilder()
+        new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
             .Build();
+
+    options.AddPolicy(
+        PolicyConstraint.StaffAccess,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireRole(
+                RoleConstraint.Teacher,
+                RoleConstraint.Director,
+                RoleConstraint.Administrator));
+
+    options.AddPolicy(
+        PolicyConstraint.ManagementAccess,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireRole(
+                RoleConstraint.Director,
+                RoleConstraint.Administrator));
+
+    options.AddPolicy(
+        PolicyConstraint.AdministratorAccess,
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireRole(
+                RoleConstraint.Administrator));
 });
 
 var app = builder.Build();
