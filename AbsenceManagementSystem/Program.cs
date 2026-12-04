@@ -71,7 +71,12 @@ builder.Services
     });
 
 // MVC and Identity Razor Pages
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters
+        .Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+});
+
 builder.Services.AddRazorPages();
 
 // Existing application services
