@@ -137,17 +137,18 @@ using (var scope = app.Services.CreateScope())
     var roleManager = scope.ServiceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
     await IdentityDataSeeder.SeedRolesAsync(roleManager);
 
-    if (app.Environment.IsDevelopment())
-    {
-        var userManager = scope.ServiceProvider
-            .GetRequiredService<UserManager<ApplicationUser>>();
+    await IdentityDataSeeder.SeedAdministratorAsync(
+        userManager,
+        app.Configuration);
 
-        await IdentityDataSeeder.SeedDirectorAsync(
-            userManager,
-            app.Configuration);
-    }
+    await IdentityDataSeeder.RemoveUnusedParentRoleAsync(
+        userManager,
+        roleManager);
 }
 
 // Error handling

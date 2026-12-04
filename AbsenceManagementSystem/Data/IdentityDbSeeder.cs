@@ -1,104 +1,105 @@
+using AbsenceManagementSystem.Common.RoleConstraints;
 using AbsenceManagementSystem.Models;
 using Microsoft.AspNetCore.Identity;
 
-namespace AbsenceManagementSystem.Data
+namespace AbsenceManagementSystem.Data;
+
+public static class IdentityDataSeeder
 {
-    public static class IdentityDataSeeder
+    public static async Task SeedRolesAsync(
+        RoleManager<IdentityRole> roleManager)
     {
-        public static async Task SeedRolesAsync(
-            RoleManager<IdentityRole> roleManager)
+        foreach (var role in RoleConstraint.All)
         {
-            string[] roles =
+            if (!await roleManager.RoleExistsAsync(role))
             {
-                "User",
-                "Administrator",
-                "Parent",
-                "Teacher",
-                "Director"
-            };
-
-            foreach (var role in roles)
-            {
-                if (await roleManager.RoleExistsAsync(role))
-                {
-                    continue;
-                }
-
-                var result = await roleManager.CreateAsync(
-                    new IdentityRole(role));
-
-                if (!result.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        string.Join("; ",
-                            result.Errors.Select(e => e.Description)));
-                }
+                EnsureSuccess(
+                    await roleManager.CreateAsync(
+                        new IdentityRole(role)));
             }
         }
+    }
 
-        public static async Task SeedDirectorAsync(
-            UserManager<ApplicationUser> userManager,
-            IConfiguration configuration)
+    public static async Task SeedAdministratorAsync(
+        UserManager<ApplicationUser> userManager,
+        IConfiguration configuration)
+    {
+        var email =
+            configuration["SeedAdministrator:Email"];
+
+        var password =
+            configuration["SeedAdministrator:Password"];
+
+        if (string.IsNullOrWhiteSpace(email) &&
+            string.IsNullOrWhiteSpace(password))
         {
-            var email = configuration["SeedDirector:Email"];
-            var password = configuration["SeedDirector:Password"];
+            return;
+        }
 
-            if (string.IsNullOrWhiteSpace(email) ||
-                string.IsNullOrWhiteSpace(password))
+        if (string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(password))
+        {
+            throw new InvalidOperationException(
+                "Configure both administrator secrets.");
+        }
+
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user != null)
+        {
+            if (!await userManager.IsInRoleAsync(
+                user, RoleConstraint.Administrator))
             {
-                return;
+                throw new InvalidOperationException(
+                    "Seed administrator email is already registered.");
             }
 
-            var director = await userManager
-                .FindByEmailAsync(email);
+            return;
+        }
 
-            if (director == null)
-            {
-                director = new ApplicationUser
-                {
-                    UserName = email,
-                    Email = email,
-                    EmailConfirmed = true
-                };
+        user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
 
-                var creationResult = await userManager
-                    .CreateAsync(director, password);
+        EnsureSuccess(
+            await userManager.CreateAsync(user, password));
 
-                if (!creationResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        string.Join("; ",
-                            creationResult.Errors
-                                .Select(e => e.Description)));
-                }
-            }
+        var result = await userManager.AddToRoleAsync(
+            user, RoleConstraint.Administrator);
 
-            string[] directorRoles =
-            {
-                "User",
-                "Director",
-                "Administrator"
-            };
+        if (!result.Succeeded)
+        {
+            EnsureSuccess(
+                await userManager.DeleteAsync(user));
 
-            foreach (var role in directorRoles)
-            {
-                if (await userManager
-                    .IsInRoleAsync(director, role))
-                {
-                    continue;
-                }
+            EnsureSuccess(result);
+        }
+    }
 
-                var result = await userManager
-                    .AddToRoleAsync(director, role);
+    public static async Task RemoveUnusedParentRoleAsync(
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager)
+    {
+        var role = await roleManager.FindByNameAsync("Parent");
 
-                if (!result.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        string.Join("; ",
-                            result.Errors
-                                .Select(e => e.Description)));
-                }
-            }
+        if (role != null &&
+            (await userManager.GetUsersInRoleAsync("Parent")).Count == 0)
+        {
+            EnsureSuccess(
+                await roleManager.DeleteAsync(role));
+        }
+    }
+
+    private static void EnsureSuccess(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join("; ",
+                    result.Errors.Select(e => e.Description)));
         }
     }
 }
