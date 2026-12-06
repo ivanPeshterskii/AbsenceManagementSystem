@@ -50,9 +50,9 @@ builder.Services
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "Identity/Account/Login";
+    options.LoginPath = "/Identity/Account/Login";
 
-    options.AccessDeniedPath = "Identity/Account/AccessDenied";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
 
     options.Cookie.HttpOnly = true;
 
