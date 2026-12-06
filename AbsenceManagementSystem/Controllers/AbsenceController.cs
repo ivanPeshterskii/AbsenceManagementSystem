@@ -4,12 +4,17 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using AbsenceManagementSystem.Common;
+    using AbsenceManagementSystem.Common.RoleConstraints;
     using AbsenceManagementSystem.DTOs.Absences;
     using AbsenceManagementSystem.Models;
     using AbsenceManagementSystem.Services.Contracts;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
+    using Microsoft.EntityFrameworkCore;
 
+    [Authorize(Policy = PolicyConstraint.StaffAccess)]
     public class AbsenceController : Controller
     {
         private readonly IAbsenceService _service;
@@ -22,13 +27,14 @@
         }
 
         [HttpGet("Absences")]
-        public async Task<IActionResult> Index(int? childId)
+        public async Task<IActionResult> Index(int? childId = null, string? search = null, int page = 1)
         {
             var items = childId.HasValue ? await _service.GetByChildIdAsync(childId.Value) : await _service.GetAllAsync();
             ViewBag.ChildId = childId;
-            return View(items);
+            return View(Pagination.Apply(items, search, page, x => x.Child.FirstName + " " + x.Child.LastName + " " + x.Child.Group.Name + " " + x.Type, ViewData));
         }
 
+        [Authorize(Policy = PolicyConstraint.StaffAccess)]
         [HttpGet("Absence/Add")]
         public async Task<IActionResult> Add(int? childId)
         {
@@ -36,6 +42,7 @@
             return View("Form", new AbsenceDto { ChildId = childId ?? 0 });
         }
 
+        [Authorize(Policy = PolicyConstraint.StaffAccess)]
         [HttpGet("Absence/Edit/{id:int}")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -45,6 +52,7 @@
             return View("Form", new AbsenceDto { Id = id, ChildId = item.ChildId, Date = item.Date, Type = item.Type, Note = item.Note });
         }
 
+        [Authorize(Policy = PolicyConstraint.StaffAccess)]
         [ValidateAntiForgeryToken]
         [HttpPost("Absence/Add")]
         public async Task<IActionResult> Add(AbsenceDto dto)
@@ -53,6 +61,7 @@
             return await Save(dto, false);
         }
 
+        [Authorize(Policy = PolicyConstraint.StaffAccess)]
         [ValidateAntiForgeryToken]
         [HttpPost("Absence/Edit/{id:int}")]
         public async Task<IActionResult> Edit([FromRoute] int id, AbsenceDto dto)
@@ -77,11 +86,13 @@
                 catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
                 catch (ArgumentException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
                 catch (KeyNotFoundException) { return NotFound(); }
+                catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected child."); }
             }
             await LoadChildren();
             return View("Form", dto);
         }
 
+       
         [HttpGet("Absence/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -97,7 +108,7 @@
 
         [ValidateAntiForgeryToken]
         [HttpPost("Absence/Delete/{id:int}")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
             if (!await _service.DeleteAsync(id))
             {
