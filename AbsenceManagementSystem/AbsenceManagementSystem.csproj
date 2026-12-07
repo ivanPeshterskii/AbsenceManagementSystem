@@ -34,7 +34,6 @@
     <Folder Include="Common\ExceptionMessages\" />
     <Folder Include="Views\Group\" />
     <Folder Include="Common\Attributes\" />
-    <Folder Include="DTOs\" />
     <Folder Include="DTOs\Groups\" />
     <Folder Include="Common\Validations\" />
     <Folder Include="DTOs\Teachers\" />
