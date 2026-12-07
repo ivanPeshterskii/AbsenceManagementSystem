@@ -8,8 +8,13 @@
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
     using AbsenceManagementSystem.Common.ExceptionMessages;
+    using Microsoft.EntityFrameworkCore;
+    using AbsenceManagementSystem.Common;
+    using AbsenceManagementSystem.Common.RoleConstraints;
+    using Microsoft.AspNetCore.Authorization;
     using AbsenceManagementSystem.DTOs.Groups;
 
+    [Authorize(Policy = PolicyConstraint.StaffAccess)]
     public class GroupController : Controller
     {
         private readonly IGroupService _groupService;
@@ -25,12 +30,15 @@
         /// <returns>View of groups (overview)</returns>
 
         [HttpGet("/Groups")]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int page = 1)
         {
             var groups = await _groupService
                 .GetAllAsync();
 
-            return View(groups);
+            ViewData["GroupCount"] = groups.Count();
+            ViewData["ChildCount"] = groups.Sum(g => g.Children.Count);
+            ViewData["TeacherCount"] = groups.Sum(g => g.Teachers.Count);
+            return View(Pagination.Apply(groups, search, page, x => x.Name, ViewData));
         }
 
         /// <summary>
@@ -42,8 +50,9 @@
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var details = await _groupService
-                .GetByIdAsync(id);
+            Group? details;
+            try { details = await _groupService.GetByIdAsync(id); }
+            catch (InvalidOperationException) { return NotFound(); }
 
             if (details == null)
             {
@@ -58,6 +67,7 @@
         /// </summary>
         /// <returns>Razor view</returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Group/Add")]
         public IActionResult Add()
         {
@@ -73,6 +83,7 @@
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Group/Add")]
         public async Task<IActionResult> AddGroup(CreateDto dto)
         {
@@ -86,12 +97,13 @@
                 await _groupService.AddAsync(dto);
             }
             catch (InvalidOperationException ex)
-                when (ex.Message == ErrorMessage.GroupWithThisNameAlreadyExists)
+                when (ex.Message != ErrorMessage.GroupDoesNotExist)
             {
                 ModelState.AddModelError(nameof(dto.Name), ex.Message);
 
                 return View("Add", dto);
             }
+            catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The group could not be saved. Check for duplicate names."); return View("Add", dto); }
 
             return RedirectToAction(nameof(Index));
         }
@@ -102,6 +114,7 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Group/Update/{id:int}")]
         public async Task<IActionResult> GetGroup(int id)
         {
@@ -139,9 +152,10 @@
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Group/Update/{id:int}")]
         public async Task<IActionResult> UpdateGroup(
-            int id,
+            [FromRoute] int id,
             [Bind("Id,Name,AgeGroup")] UpdateDto group)
         {
             if (group.Id != id)
@@ -161,7 +175,7 @@
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
-                when (ex.Message == ErrorMessage.GroupWithThisNameAlreadyExists)
+                when (ex.Message != ErrorMessage.GroupDoesNotExist)
             {
                 ModelState.AddModelError(nameof(group.Name), ex.Message);
                 return View("Update", group);
@@ -171,6 +185,7 @@
             {
                 return NotFound();
             }
+            catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The group could not be saved. Check for duplicate names."); return View("Update", group); }
         }
 
         /// <summary>
@@ -179,6 +194,7 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Group/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -206,8 +222,9 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Group/Delete/{id:int}"), ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
             try
             {

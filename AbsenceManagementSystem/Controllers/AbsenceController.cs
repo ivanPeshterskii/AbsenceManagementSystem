@@ -92,7 +92,7 @@
             return View("Form", dto);
         }
 
-       
+
         [HttpGet("Absence/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
