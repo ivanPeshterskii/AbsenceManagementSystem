@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-
-namespace AbsenceManagementSystem.Controllers
+﻿namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -11,8 +9,13 @@ namespace AbsenceManagementSystem.Controllers
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
+    using Microsoft.EntityFrameworkCore;
+    using AbsenceManagementSystem.Common;
+    using AbsenceManagementSystem.Common.RoleConstraints;
+    using Microsoft.AspNetCore.Authorization;
 
-    [Authorize]
+
+    [Authorize(Policy = PolicyConstraint.StaffAccess)]
     public class TeacherController : Controller
     {
         private readonly ITeacherService _service;
@@ -31,9 +34,9 @@ namespace AbsenceManagementSystem.Controllers
         /// <returns></returns>
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int page = 1)
         {
-            return View(await _service.GetAllAsync());
+            return View(Pagination.Apply(await _service.GetAllAsync(), search, page, x => x.FirstName + " " + x.LastName + " " + x.Group.Name, ViewData));
         }
 
         /// <summary>
@@ -68,6 +71,7 @@ namespace AbsenceManagementSystem.Controllers
         /// <param name="groupId"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Teacher/Add")]
         public async Task<IActionResult> Add(int? groupId)
         {
@@ -83,21 +87,27 @@ namespace AbsenceManagementSystem.Controllers
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Teacher/Add")]
         public async Task<IActionResult> AddTeacher(TeacherDto dto)
         {
             dto.Id = 0;
             if (ModelState.IsValid)
             {
-                await _service.AddAsync(new Teacher
+                try
                 {
-                    FirstName = dto.FirstName,
-                    LastName = dto.LastName,
-                    GroupId = dto.GroupId
-                });
+                    await _service.AddAsync(new Teacher
+                    {
+                        FirstName = dto.FirstName,
+                        LastName = dto.LastName,
+                        GroupId = dto.GroupId
+                    });
 
-                TempData["Success"] = "Teacher added successfully!";
-                return RedirectToAction(nameof(Index));
+                    TempData["Success"] = "Teacher added successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
+                catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }
             }
 
             await LoadGroups();
@@ -110,6 +120,7 @@ namespace AbsenceManagementSystem.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Teacher/Edit/{id:int}")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -146,6 +157,7 @@ namespace AbsenceManagementSystem.Controllers
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Teacher/Edit/{id:int}")]
         public async Task<IActionResult> EditTeacher([FromRoute] int id, TeacherDto dto)
         {
@@ -166,6 +178,7 @@ namespace AbsenceManagementSystem.Controllers
                     return RedirectToAction(nameof(Details), new { id });
                 }
                 catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
+                catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }
             }
             await LoadGroups();
             return View("Form", dto);
@@ -177,12 +190,14 @@ namespace AbsenceManagementSystem.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Teacher/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
             try
             {
-                return View(await _service.GetByIdAsync(id));
+                var item = await _service.GetByIdAsync(id);
+                return item == null ? NotFound() : View(item);
             }
             catch (InvalidOperationException)
             {
@@ -196,8 +211,9 @@ namespace AbsenceManagementSystem.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
+        [HttpPost("Teacher/Delete/{id:int}"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
             try
             {

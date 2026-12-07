@@ -8,8 +8,13 @@
     using AbsenceManagementSystem.Models;
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
+    using AbsenceManagementSystem.Common;
+    using AbsenceManagementSystem.Common.RoleConstraints;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.AspNetCore.Mvc.Rendering;
 
+    [Authorize(Policy = PolicyConstraint.StaffAccess)]
     public class ChildController : Controller
     {
         private readonly IChildService _childService;
@@ -27,9 +32,9 @@
         /// <returns></returns>
 
         [HttpGet("Children")]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int page = 1)
         {
-            return View(await _childService.GetAllAsync());
+            return View(Pagination.Apply(await _childService.GetAllAsync(), search, page, x => x.FirstName + " " + x.LastName + " " + x.Group.Name, ViewData));
         }
 
         /// <summary>
@@ -65,6 +70,7 @@
         /// <returns></returns>
 
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Child/Edit/{id:int}")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -103,6 +109,7 @@
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Child/Edit/{id:int}")]
         public async Task<IActionResult> Edit([FromRoute] int id, ChildDto dto)
         {
@@ -133,10 +140,11 @@
                     TempData["Success"] = "Child updated successfully.";
                     return RedirectToAction(nameof(Details), new { id });
                 }
-                catch (InvalidOperationException)
+                catch (InvalidOperationException ex)
                 {
-                    return NotFound();
+                    ModelState.AddModelError(string.Empty, ex.Message);
                 }
+                catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }
             }
 
             dto.Groups = await _childService.GetGroupsAsync();
@@ -149,6 +157,7 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Child/Add")]
         public async Task<IActionResult> Add(int? groupId)
         {
@@ -166,21 +175,27 @@
         /// <returns></returns>
 
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpPost("Child/Add")]
         public async Task<IActionResult> Add(ChildDto dto)
         {
             dto.Id = 0;
             if (ModelState.IsValid)
             {
-                await _childService.AddAsync(new Child
+                try
                 {
-                    FirstName = dto.FirstName,
-                    LastName = dto.LastName,
-                    GroupId = dto.GroupId
-                });
+                    await _childService.AddAsync(new Child
+                    {
+                        FirstName = dto.FirstName,
+                        LastName = dto.LastName,
+                        GroupId = dto.GroupId
+                    });
 
-                TempData["Success"] = "Child added successfully!";
-                return RedirectToAction(nameof(Index));
+                    TempData["Success"] = "Child added successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
+                catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }
             }
 
             dto.Groups = await _childService.GetGroupsAsync();
@@ -193,12 +208,14 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
         [HttpGet("Child/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
             try
             {
-                return View(await _childService.GetByIdAsync(id));
+                var item = await _childService.GetByIdAsync(id);
+                return item == null ? NotFound() : View(item);
             }
             catch (InvalidOperationException)
             {
@@ -212,8 +229,9 @@
         /// <param name="id"></param>
         /// <returns></returns>
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        [Authorize(Policy = PolicyConstraint.ManagementAccess)]
+        [HttpPost("Child/Delete/{id:int}"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
             try
             {
