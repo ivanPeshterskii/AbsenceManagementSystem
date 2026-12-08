@@ -38,7 +38,8 @@ public class UserAdministrationService : IUserAdministrationService
         var user = await _users.FindByIdAsync(id);
         return user == null ? null : new UserRoleDto
         {
-            UserId = user.Id, Email = user.Email ?? user.UserName ?? "",
+            UserId = user.Id,
+            Email = user.Email ?? user.UserName ?? "",
             Role = DisplayRole(await _users.GetRolesAsync(user))
         };
     }

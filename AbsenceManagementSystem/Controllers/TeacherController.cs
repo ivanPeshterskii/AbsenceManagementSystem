@@ -96,15 +96,15 @@ namespace AbsenceManagementSystem.Controllers
             {
                 try
                 {
-                await _service.AddAsync(new Teacher
-                {
-                    FirstName = dto.FirstName,
-                    LastName = dto.LastName,
-                    GroupId = dto.GroupId
-                });
+                    await _service.AddAsync(new Teacher
+                    {
+                        FirstName = dto.FirstName,
+                        LastName = dto.LastName,
+                        GroupId = dto.GroupId
+                    });
 
-                TempData["Success"] = "Teacher added successfully!";
-                return RedirectToAction(nameof(Index));
+                    TempData["Success"] = "Teacher added successfully!";
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
                 catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }
