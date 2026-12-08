@@ -1,4 +1,4 @@
-﻿namespace AbsenceManagementSystem.DTOs.Children
+namespace AbsenceManagementSystem.DTOs.Children
 {
     using System;
     using System.ComponentModel.DataAnnotations;
@@ -23,10 +23,11 @@
         public string LastName { get; set; } = null!;
 
         [Required]
-        [NotNegativeNumber(ErrorMessage = "Select a group"),
+        [Range(1, int.MaxValue, ErrorMessage = "Select a group"),
             Display(Name = "Group")]
         public int GroupId { get; set; }
 
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
         public IEnumerable<SelectListItem> Groups { get; set; }
             = new List<SelectListItem>();
     }

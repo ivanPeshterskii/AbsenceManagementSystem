@@ -1,4 +1,4 @@
-﻿namespace AbsenceManagementSystem.DTOs.Groups
+namespace AbsenceManagementSystem.DTOs.Groups
 {
     using System;
     using System.ComponentModel.DataAnnotations;
@@ -16,7 +16,7 @@
         public string Name { get; set; } = null!;
 
         [Required(ErrorMessage = ErrorMessage.RequiredAgeOfGroup)]
-        [NotNegativeNumber(ErrorMessage = ErrorMessage.NegativeAgeOfGroup)]
+        [Range(3, 6, ErrorMessage = "Age must be between 3 and 6.")]
         public int AgeGroup { get; set; }
 
     }

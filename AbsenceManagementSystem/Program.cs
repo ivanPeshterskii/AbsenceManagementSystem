@@ -31,6 +31,7 @@ builder.Services
     {
         // Development configuration without email sender.
         options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
 
         options.Password.RequiredLength = 8;
         options.Password.RequireDigit = true;
@@ -84,6 +85,7 @@ builder.Services.AddScoped<IAbsenceService, AbsenceService>();
 builder.Services.AddScoped<IChildService, ChildService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddScoped<ITeacherService, TeacherService>();
+builder.Services.AddScoped<IUserAdministrationService, UserAdministrationService>();
 
 // Authorization builder
 builder.Services.AddAuthorization(options =>
@@ -121,7 +123,6 @@ builder.Services.AddAuthorization(options =>
 var app = builder.Build();
 
 // Database initialization
-if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
 
@@ -146,15 +147,14 @@ using (var scope = app.Services.CreateScope())
         userManager,
         app.Configuration);
 
-    await IdentityDataSeeder.RemoveUnusedParentRoleAsync(
-        userManager,
-        roleManager);
+
 }
 
 // Error handling
+app.UseExceptionHandler("/Home/Error");
+app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
@@ -180,5 +180,7 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapFallback(() => Results.NotFound()).AllowAnonymous();
 
 app.Run();

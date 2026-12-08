@@ -1,4 +1,5 @@
-﻿namespace AbsenceManagementSystem.Services
+using AbsenceManagementSystem.Common;
+namespace AbsenceManagementSystem.Services
 {
     using System;
     using System.Collections.Generic;
@@ -27,6 +28,10 @@
         public async Task AddAsync(Teacher teacher)
         {
             ArgumentNullException.ThrowIfNull(teacher);
+            RecordValidation.ValidateName(teacher.FirstName, 2, 50);
+            RecordValidation.ValidateName(teacher.LastName, 2, 50);
+            teacher.FirstName = teacher.FirstName.Trim();
+            teacher.LastName = teacher.LastName.Trim();
 
             bool groupExists = await _context.Groups
                 .AnyAsync(g => g.Id == teacher.GroupId);
@@ -120,6 +125,10 @@
         public async Task UpdateAsync(Teacher teacher)
         {
             ArgumentNullException.ThrowIfNull(teacher);
+            RecordValidation.ValidateName(teacher.FirstName, 2, 50);
+            RecordValidation.ValidateName(teacher.LastName, 2, 50);
+            teacher.FirstName = teacher.FirstName.Trim();
+            teacher.LastName = teacher.LastName.Trim();
 
             Teacher? existingTeacher = await _context.Teachers
                 .FindAsync(teacher.Id);

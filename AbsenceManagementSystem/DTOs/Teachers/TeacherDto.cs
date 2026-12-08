@@ -1,4 +1,4 @@
-﻿namespace AbsenceManagementSystem.DTOs.Teachers
+namespace AbsenceManagementSystem.DTOs.Teachers
 {
     using System;
     using AbsenceManagementSystem.Common.ExceptionMessages;
@@ -17,7 +17,7 @@
         public string LastName { get; set; } = null!;
 
 
-        [NotNegativeNumber(ErrorMessage = ErrorMessage.NotNegativeGroupId), Display(Name = "Group")]
+        [Range(1, int.MaxValue, ErrorMessage = "Select a group"), Display(Name = "Group")]
         public int GroupId { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿@model AbsenceManagementSystem.DTOs.Teachers.TeacherDto
+@model AbsenceManagementSystem.DTOs.Teachers.TeacherDto
 
 @{
     var editing = Model.Id > 0;
@@ -9,10 +9,15 @@
 <div class="row g-4">
     <div class="col-lg-4">
         <h1>@ViewData["Title"]</h1>
-        <p class="text-muted">Enter the name and select a group.</p><a asp-controller="Group" asp-action="Add">
+        <p class="text-muted">Enter the name and select a group.</p>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Group" asp-action="Add">
             Create a
             group →
         </a>
+}
+
     </div>
     <div class="col-lg-7">
         <div class="card p-4">

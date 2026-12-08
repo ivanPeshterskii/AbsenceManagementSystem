@@ -1,4 +1,4 @@
-﻿@model AbsenceManagementSystem.DTOs.Absences.AbsenceDto
+@model AbsenceManagementSystem.DTOs.Absences.AbsenceDto
 @{
     var editing = Model.Id > 0; ViewData["Title"] = editing ? "Edit Absence" : "Record Absence";
 }
@@ -6,10 +6,15 @@
 <div class="row g-4">
     <div class="col-lg-4">
         <h1>@ViewData["Title"]</h1>
-        <p class="text-muted">Record one absence per child and date.</p><a asp-controller="Child" asp-action="Add">
+        <p class="text-muted">Record one absence per child and date.</p>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Child" asp-action="Add">
             Add a
             child →
         </a>
+}
+
     </div>
     <div class="col-lg-7">
         <div class="card p-4">
@@ -25,7 +30,7 @@
                 </div>
                 <div class="mb-3">
                     <label asp-for="Date" class="form-label"></label><input asp-for="Date"
-                                                                            class="form-control" /><span asp-validation-for="Date" class="text-danger small"></span>
+                                                                            class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="Date" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Type" class="form-label"></label><select asp-for="Type"

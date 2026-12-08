@@ -1,4 +1,4 @@
-﻿namespace AbsenceManagementSystem.Controllers
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;

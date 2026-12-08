@@ -1,4 +1,4 @@
-﻿@model Child
+@model Child
 @{
     ViewData["Title"] = Model.FirstName + " " + Model.LastName;
 }
@@ -13,8 +13,18 @@
             </p>
         </div>
                 <div>
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a> <a asp-action="Delete"
+                    
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+}
+ 
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-action="Delete"
                                                                                                       asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+}
+
                 </div>
     </div>
             <hr />

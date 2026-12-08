@@ -1,0 +1,15 @@
+@{
+    int page = (int)(ViewData["Page"] ?? 1);
+    int total = (int)(ViewData["TotalPages"] ?? 1);
+}
+<nav class="d-flex align-items-center flex-wrap gap-2 my-3" aria-label="Pagination">
+    @if (page > 1)
+    {
+        <a class="btn btn-light" asp-action="Index" asp-route-page="@(page - 1)" asp-route-search="@ViewData["Search"]" asp-route-childId="@ViewBag.ChildId">Previous</a>
+    }
+    <span>Page @(page) of @total · @ViewData["TotalCount"] records</span>
+    @if (page < total)
+    {
+        <a class="btn btn-light" asp-action="Index" asp-route-page="@(page + 1)" asp-route-search="@ViewData["Search"]" asp-route-childId="@ViewBag.ChildId">Next</a>
+    }
+</nav>

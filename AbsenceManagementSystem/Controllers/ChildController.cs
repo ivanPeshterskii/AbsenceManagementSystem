@@ -1,4 +1,8 @@
-﻿namespace AbsenceManagementSystem.Controllers
+using Microsoft.EntityFrameworkCore;
+using AbsenceManagementSystem.Common;
+using AbsenceManagementSystem.Common.RoleConstraints;
+using Microsoft.AspNetCore.Authorization;
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -8,10 +12,6 @@
     using AbsenceManagementSystem.Models;
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
-    using AbsenceManagementSystem.Common;
-    using AbsenceManagementSystem.Common.RoleConstraints;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.AspNetCore.Mvc.Rendering;
 
     [Authorize(Policy = PolicyConstraint.StaffAccess)]

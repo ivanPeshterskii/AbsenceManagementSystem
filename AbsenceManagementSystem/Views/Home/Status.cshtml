@@ -1,0 +1,7 @@
+@model int
+@{ ViewData["Title"] = "Request error"; }
+<div class="card p-5">
+    <h1>@Model – @(Model == 404 ? "Page not found" : Model == 500 ? "Server error" : Model == 403 ? "Access denied" : "Bad request")</h1>
+    <p>The request could not be completed. Please check the address or return to the home page.</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary align-self-start">Return home</a>
+</div>

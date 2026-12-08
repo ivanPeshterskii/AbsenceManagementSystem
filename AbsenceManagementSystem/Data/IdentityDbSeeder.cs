@@ -67,8 +67,8 @@ public static class IdentityDataSeeder
         EnsureSuccess(
             await userManager.CreateAsync(user, password));
 
-        var result = await userManager.AddToRoleAsync(
-            user, RoleConstraint.Administrator);
+        var result = await userManager.AddToRolesAsync(
+            user, new[] { RoleConstraint.User, RoleConstraint.Administrator });
 
         if (!result.Succeeded)
         {
@@ -76,20 +76,6 @@ public static class IdentityDataSeeder
                 await userManager.DeleteAsync(user));
 
             EnsureSuccess(result);
-        }
-    }
-
-    public static async Task RemoveUnusedParentRoleAsync(
-        UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
-    {
-        var role = await roleManager.FindByNameAsync("Parent");
-
-        if (role != null &&
-            (await userManager.GetUsersInRoleAsync("Parent")).Count == 0)
-        {
-            EnsureSuccess(
-                await roleManager.DeleteAsync(role));
         }
     }
 

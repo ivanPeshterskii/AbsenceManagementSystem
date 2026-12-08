@@ -1,4 +1,5 @@
-﻿using System;
+using AbsenceManagementSystem.Common;
+using System;
 using AbsenceManagementSystem.Common.ExceptionMessages;
 using AbsenceManagementSystem.Data;
 using AbsenceManagementSystem.Models;
@@ -42,7 +43,7 @@ namespace AbsenceManagementSystem.Services
         {
             return await _context.Absences
                 .AsNoTracking()
-                .Include(a => a.Child)
+                .Include(a => a.Child).ThenInclude(c => c.Group)
                 .FirstOrDefaultAsync(a => a.Id == id);
         }
 
@@ -115,6 +116,7 @@ namespace AbsenceManagementSystem.Services
         public async Task AddAsync(Absence absence)
         {
             ArgumentNullException.ThrowIfNull(absence);
+            RecordValidation.ValidateAbsence(absence);
 
             bool childExists = await _context.Children
                 .AnyAsync(c => c.Id == absence.ChildId);
@@ -123,6 +125,9 @@ namespace AbsenceManagementSystem.Services
             {
                 throw new InvalidOperationException(ErrorMessage.ChildDoesNotExist);
             }
+
+            if (await _context.Absences.AnyAsync(a => a.ChildId == absence.ChildId && a.Date.Date == absence.Date))
+                throw new InvalidOperationException("An absence already exists for this child and date.");
 
             if (!Enum.IsDefined(typeof(AbsenceType), absence.Type))
             {
@@ -146,6 +151,7 @@ namespace AbsenceManagementSystem.Services
         public async Task UpdateAsync(Absence absence)
         {
             ArgumentNullException.ThrowIfNull(absence);
+            RecordValidation.ValidateAbsence(absence);
 
             Absence? existingAbsence = await _context.Absences
                 .FindAsync(absence.Id);
@@ -162,6 +168,9 @@ namespace AbsenceManagementSystem.Services
             {
                 throw new InvalidOperationException(ErrorMessage.ChildDoesNotExist);
             }
+
+            if (await _context.Absences.AnyAsync(a => a.Id != absence.Id && a.ChildId == absence.ChildId && a.Date.Date == absence.Date))
+                throw new InvalidOperationException("An absence already exists for this child and date.");
 
             if (!Enum.IsDefined(
                 typeof(AbsenceType), absence.Type))

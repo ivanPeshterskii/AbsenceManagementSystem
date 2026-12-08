@@ -1,4 +1,5 @@
-﻿namespace AbsenceManagementSystem.Services
+using AbsenceManagementSystem.Common;
+namespace AbsenceManagementSystem.Services
 {
     using System;
     using System.Collections.Generic;
@@ -7,7 +8,6 @@
     using AbsenceManagementSystem.Data;
     using AbsenceManagementSystem.Models;
     using AbsenceManagementSystem.Services.Contracts;
-    using AbsenceManagementSystem.Common.ExceptionMessages;
     using Microsoft.EntityFrameworkCore;
     using AbsenceManagementSystem.DTOs.Groups;
 
@@ -30,6 +30,9 @@
         public async Task AddAsync(CreateDto groupDto)
         {
             ArgumentNullException.ThrowIfNull(groupDto);
+            RecordValidation.ValidateName(groupDto.Name, 3, 20);
+            RecordValidation.ValidateAge(groupDto.AgeGroup);
+            groupDto.Name = groupDto.Name.Trim();
 
             var exists = await _context.Groups
                 .AnyAsync(g => g.Name == groupDto.Name);
@@ -124,6 +127,8 @@
         public async Task UpdateAsync(UpdateDto group)
         {
             ArgumentNullException.ThrowIfNull(group);
+            RecordValidation.ValidateName(group.Name, 3, 20);
+            RecordValidation.ValidateAge(group.AgeGroup);
 
             Group? existingGroup = await _context.Groups
                     .FindAsync(group.Id);

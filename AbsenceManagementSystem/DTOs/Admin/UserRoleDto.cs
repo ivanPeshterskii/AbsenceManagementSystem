@@ -5,11 +5,9 @@ namespace AbsenceManagementSystem.DTOs.Admin;
 public class UserRoleDto
 {
     [Required]
-    public string UserId { get; set; } = null!;
-
+    public string UserId { get; set; } = "";
     [Required]
-    public string Role { get; set; } = null!;
-
+    public string Role { get; set; } = "";
     public string? Email { get; set; }
 }
 
