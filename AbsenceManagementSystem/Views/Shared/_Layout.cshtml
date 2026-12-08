@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,15 +12,20 @@
 <body>
     <header class="bg-white border-bottom sticky-top">
         <nav class="navbar navbar-expand-md navbar-light container py-3" aria-label="Main navigation">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index"><span class="brand-icon"><partial name="_GroupIcon" /></span> Absence Management</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-icon"><partial name="_GroupIcon" /></span> Absence Management</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="navigation">
                 <ul class="navbar-nav ms-auto gap-md-2">
-                    @foreach (var entry in new[] { ("Home", "Home"), ("Group", "Groups"), ("Child", "Children"), ("Teacher", "Teachers"), ("Absence", "Absences") })
+                    @if (User.IsInRole("Teacher") || User.IsInRole("Director") || User.IsInRole("Administrator"))
                     {
-                        <li class="nav-item"><a class="nav-link px-3 @(ViewContext.RouteData.Values["controller"]?.ToString() == entry.Item1 ? "active" : "")" asp-controller="@entry.Item1" asp-action="Index">@entry.Item2</a></li>
+                    foreach (var entry in new[] { ("Group", "Groups"), ("Child", "Children"), ("Teacher", "Teachers"), ("Absence", "Absences") })
+                    {
+                        <li class="nav-item"><a class="nav-link px-3 @(ViewContext.RouteData.Values["controller"]?.ToString() == entry.Item1 ? "active" : "")" asp-area="" asp-controller="@entry.Item1" asp-action="Index">@entry.Item2</a></li>
                     }
+                    }
+                    @if (User.IsInRole("Administrator")) { <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">Administration</a></li> }
                 </ul>
+                <partial name="_LoginPartial" />
             </div>
         </nav>
     </header>

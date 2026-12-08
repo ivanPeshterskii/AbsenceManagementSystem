@@ -9,7 +9,10 @@ namespace AbsenceManagementSystem.Data
     {
         public static async Task SeedAsync(AbsenceDbContext context)
         {
-            await context.Database.MigrateAsync();
+            if (context.Database.IsSqlServer())
+                await context.Database.MigrateAsync();
+            else
+                await context.Database.EnsureCreatedAsync();
 
             // Seed only an empty database.
             if (await context.Groups.AnyAsync()

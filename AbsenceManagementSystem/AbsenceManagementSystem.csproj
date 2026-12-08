@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>1651ea17-3f64-482e-b18f-2d4beb704c72</UserSecretsId>
@@ -34,6 +35,7 @@
     <Folder Include="Common\ExceptionMessages\" />
     <Folder Include="Views\Group\" />
     <Folder Include="Common\Attributes\" />
+    <Folder Include="DTOs\" />
     <Folder Include="DTOs\Groups\" />
     <Folder Include="Common\Validations\" />
     <Folder Include="DTOs\Teachers\" />

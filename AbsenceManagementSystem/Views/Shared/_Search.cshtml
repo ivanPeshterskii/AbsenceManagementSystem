@@ -1,0 +1,9 @@
+<form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 mb-3" role="search">
+    @if (ViewBag.ChildId != null)
+    {
+        <input type="hidden" name="childId" value="@ViewBag.ChildId" />
+    }
+    <input type="search" name="search" class="form-control w-auto" value="@ViewData["Search"]" aria-label="Search records" placeholder="Search records" maxlength="100" />
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a asp-action="Index" asp-route-childId="@ViewBag.ChildId" class="btn btn-light">Clear</a>
+</form>

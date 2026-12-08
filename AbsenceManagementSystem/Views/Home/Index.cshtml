@@ -1,11 +1,13 @@
-﻿@{
+@{
     ViewData["Title"] = "Home";
 }
 <div class="mb-5">
     <p class="text-primary fw-bold small mb-2">KINDERGARTEN MANAGEMENT</p>
     <h1>Every group, child and absence in one place.</h1>
-    <p class="text-muted">Keep your kindergarten records organised with a simple daily workflow.</p><a asp-controller="Group" asp-action="Index" class="btn btn-primary mt-2">Manage Groups →</a>
+    <p class="text-muted">Keep your kindergarten records organised with a simple daily workflow.</p>
 </div>
+@if (User.IsInRole("Teacher") || User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
 <div class="row g-3">
     @foreach (var item in new[] { ("Group", "Groups", "Create groups and manage assignments."), ("Child", "Children",
                   "Keep children organised by group."), ("Teacher", "Teachers", "Manage teachers and their groups."), ("Absence",
@@ -21,3 +23,13 @@
         </div>
     }
 </div>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="alert alert-info">Your account is registered. Ask an administrator to grant staff access before viewing kindergarten records.</div>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Sign in</a>
+    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light">Register</a>
+}

@@ -45,9 +45,12 @@ namespace AbsenceManagementSystem.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChildId");
+                    b.HasIndex("ChildId", "Date")
+                        .IsUnique();
 
                     b.ToTable("Absences");
+
+                    b.HasCheckConstraint("CK_Absences_Type", "[Type] BETWEEN 1 AND 3");
                 });
 
             modelBuilder.Entity("AbsenceManagementSystem.Models.ApplicationUser", b =>
@@ -160,7 +163,12 @@ namespace AbsenceManagementSystem.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Groups");
+
+                    b.HasCheckConstraint("CK_Groups_AgeGroup", "[AgeGroup] BETWEEN 3 AND 6");
                 });
 
             modelBuilder.Entity("AbsenceManagementSystem.Models.Teacher", b =>

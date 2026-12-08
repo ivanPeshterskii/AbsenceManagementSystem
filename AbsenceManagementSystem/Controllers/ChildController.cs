@@ -1,4 +1,8 @@
-﻿namespace AbsenceManagementSystem.Controllers
+using Microsoft.EntityFrameworkCore;
+using AbsenceManagementSystem.Common;
+using AbsenceManagementSystem.Common.RoleConstraints;
+using Microsoft.AspNetCore.Authorization;
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -8,10 +12,6 @@
     using AbsenceManagementSystem.Models;
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
-    using AbsenceManagementSystem.Common;
-    using AbsenceManagementSystem.Common.RoleConstraints;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.AspNetCore.Mvc.Rendering;
 
     [Authorize(Policy = PolicyConstraint.StaffAccess)]
@@ -184,15 +184,15 @@
             {
                 try
                 {
-                    await _childService.AddAsync(new Child
-                    {
-                        FirstName = dto.FirstName,
-                        LastName = dto.LastName,
-                        GroupId = dto.GroupId
-                    });
+                await _childService.AddAsync(new Child
+                {
+                    FirstName = dto.FirstName,
+                    LastName = dto.LastName,
+                    GroupId = dto.GroupId
+                });
 
-                    TempData["Success"] = "Child added successfully!";
-                    return RedirectToAction(nameof(Index));
+                TempData["Success"] = "Child added successfully!";
+                return RedirectToAction(nameof(Index));
                 }
                 catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
                 catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }

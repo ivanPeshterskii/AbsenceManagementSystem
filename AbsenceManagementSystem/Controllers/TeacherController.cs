@@ -1,4 +1,9 @@
-﻿namespace AbsenceManagementSystem.Controllers
+using Microsoft.EntityFrameworkCore;
+using AbsenceManagementSystem.Common;
+using AbsenceManagementSystem.Common.RoleConstraints;
+using Microsoft.AspNetCore.Authorization;
+
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -9,11 +14,6 @@
     using AbsenceManagementSystem.Services.Contracts;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
-    using Microsoft.EntityFrameworkCore;
-    using AbsenceManagementSystem.Common;
-    using AbsenceManagementSystem.Common.RoleConstraints;
-    using Microsoft.AspNetCore.Authorization;
-
 
     [Authorize(Policy = PolicyConstraint.StaffAccess)]
     public class TeacherController : Controller
@@ -96,15 +96,15 @@
             {
                 try
                 {
-                    await _service.AddAsync(new Teacher
-                    {
-                        FirstName = dto.FirstName,
-                        LastName = dto.LastName,
-                        GroupId = dto.GroupId
-                    });
+                await _service.AddAsync(new Teacher
+                {
+                    FirstName = dto.FirstName,
+                    LastName = dto.LastName,
+                    GroupId = dto.GroupId
+                });
 
-                    TempData["Success"] = "Teacher added successfully!";
-                    return RedirectToAction(nameof(Index));
+                TempData["Success"] = "Teacher added successfully!";
+                return RedirectToAction(nameof(Index));
                 }
                 catch (InvalidOperationException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
                 catch (DbUpdateException) { ModelState.AddModelError(string.Empty, "The record could not be saved. Check the selected group."); }

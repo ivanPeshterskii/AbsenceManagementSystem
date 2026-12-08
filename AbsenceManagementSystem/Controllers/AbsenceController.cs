@@ -1,4 +1,4 @@
-﻿namespace AbsenceManagementSystem.Controllers
+namespace AbsenceManagementSystem.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -92,7 +92,7 @@
             return View("Form", dto);
         }
 
-
+       
         [HttpGet("Absence/Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

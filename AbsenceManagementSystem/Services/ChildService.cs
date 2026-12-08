@@ -1,4 +1,5 @@
-﻿namespace AbsenceManagementSystem.Services
+using AbsenceManagementSystem.Common;
+namespace AbsenceManagementSystem.Services
 {
     using System;
     using System.Collections.Generic;
@@ -29,6 +30,14 @@
 
         public async Task AddAsync(Child child)
         {
+            ArgumentNullException.ThrowIfNull(child);
+            RecordValidation.ValidateName(child.FirstName, 2, 50);
+            RecordValidation.ValidateName(child.LastName, 2, 50);
+            child.FirstName = child.FirstName.Trim();
+            child.LastName = child.LastName.Trim();
+            if (!await _context.Groups.AnyAsync(g => g.Id == child.GroupId))
+                throw new InvalidOperationException(ErrorMessage.GroupDoesNotExist);
+
             bool existChild = await _context.Children
                 .AnyAsync(i => i.Id == child.Id);
 
@@ -141,6 +150,10 @@
         public async Task UpdateAsync(Child child)
         {
             ArgumentNullException.ThrowIfNull(child);
+            RecordValidation.ValidateName(child.FirstName, 2, 50);
+            RecordValidation.ValidateName(child.LastName, 2, 50);
+            child.FirstName = child.FirstName.Trim();
+            child.LastName = child.LastName.Trim();
 
             Child? existingChild = await _context.Children
                 .FindAsync(child.Id);
@@ -150,6 +163,9 @@
                 throw new InvalidOperationException(
                     ErrorMessage.ChildDoesNotExist);
             }
+
+            if (!await _context.Groups.AnyAsync(g => g.Id == child.GroupId))
+                throw new InvalidOperationException(ErrorMessage.GroupDoesNotExist);
 
             existingChild.FirstName = child.FirstName;
             existingChild.LastName = child.LastName;

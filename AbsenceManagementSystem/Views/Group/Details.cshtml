@@ -1,4 +1,4 @@
-﻿@model Group
+@model Group
 @{
     ViewData["Title"] = Model.Name;
 }
@@ -7,7 +7,12 @@
     <div>
         <h1>@Model.Name</h1>
         <p class="text-muted">Age group: @Model.AgeGroup – @(Model.AgeGroup + 1) years</p>
-    </div><a asp-action="GetGroup" asp-route-id="@Model.Id" class="btn btn-primary">Edit Group</a>
+    </div>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-action="GetGroup" asp-route-id="@Model.Id" class="btn btn-primary">Edit Group</a>
+}
+
 </div>
 <div class="card p-4 mb-4">
     <div class="row">
@@ -29,8 +34,13 @@
     <div class="col-lg-7">
         <div class="card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h6 mb-0">Children in this group (@Model.Children.Count)</h2><a asp-controller="Child"
+                <h2 class="h6 mb-0">Children in this group (@Model.Children.Count)</h2>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Child"
                                                                                           asp-action="Add" asp-route-groupId="@Model.Id" class="btn btn-primary btn-sm">＋ Add Child</a>
+}
+
             </div>
             <div class="table-responsive">
                 <table class="table align-middle">
@@ -63,8 +73,13 @@
     <div class="col-lg-5">
         <div class="card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h6 mb-0">Assigned teachers (@Model.Teachers.Count)</h2><a asp-controller="Teacher"
+                <h2 class="h6 mb-0">Assigned teachers (@Model.Teachers.Count)</h2>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Teacher"
                                                                                      asp-action="Add" asp-route-groupId="@Model.Id" class="btn btn-primary btn-sm">＋ Add Teacher</a>
+}
+
             </div>
             @foreach (var teacher in Model.Teachers.OrderBy(t => t.FirstName))
             {
@@ -74,7 +89,12 @@
                         <a asp-controller="Teacher" asp-action="Details" asp-route-id="@teacher.Id"
                            class="fw-bold">@teacher.FirstName @teacher.LastName</a>
                         <div class="text-muted small">Teacher</div>
-                    </div><a asp-controller="Teacher" asp-action="Edit" asp-route-id="@teacher.Id" class="small">Edit</a>
+                    </div>
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Teacher" asp-action="Edit" asp-route-id="@teacher.Id" class="small">Edit</a>
+}
+
                 </div>
             }
             @if (!Model.Teachers.Any())

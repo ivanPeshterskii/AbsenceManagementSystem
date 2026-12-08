@@ -12,6 +12,15 @@
         {
         }
 
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+            builder.Entity<Group>().HasCheckConstraint("CK_Groups_AgeGroup", "[AgeGroup] BETWEEN 3 AND 6");
+            builder.Entity<Absence>().HasCheckConstraint("CK_Absences_Type", "[Type] BETWEEN 1 AND 3");
+            builder.Entity<Group>().HasIndex(g => g.Name).IsUnique();
+            builder.Entity<Absence>().HasIndex(a => new { a.ChildId, a.Date }).IsUnique();
+        }
+
         public virtual DbSet<Absence> Absences { get; set; } = null!;
 
         public virtual DbSet<Child> Children { get; set; } = null!;

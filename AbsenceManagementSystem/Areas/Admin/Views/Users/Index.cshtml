@@ -1,0 +1,25 @@
+@model IEnumerable<UserListItem>
+@using System.Security.Claims
+@{ ViewData["Title"] = "User administration"; }
+<h1>User administration</h1>
+<p class="text-muted">Assign staff permissions to registered users.</p>
+<partial name="_Search" />
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr><td>@item.Email</td><td>@item.Role</td><td>
+                    @if (item.Id != User.FindFirstValue(ClaimTypes.NameIdentifier))
+                    { <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-light btn-sm">Change role</a> }
+                    else { <span class="text-muted">Current account</span> }
+                </td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any()) { <p class="text-muted">No users found.</p> }
+</div>
+<partial name="_Pagination" />

@@ -1,4 +1,4 @@
-﻿
+
 @model AbsenceManagementSystem.DTOs.Children.ChildDto
 
 @{
@@ -17,9 +17,14 @@
             Enter the name and select a group.
         </p>
 
-        <a asp-controller="Group" asp-action="Add">
+        
+@if (User.IsInRole("Director") || User.IsInRole("Administrator"))
+{
+<a asp-controller="Group" asp-action="Add">
             Create a group →
         </a>
+}
+
     </div>
 
     <div class="col-lg-7">
